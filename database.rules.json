@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "notes": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$noteId": {
+        ".validate": "newData.hasChildren(['id', 'title', 'content']) && newData.child('id').isString() && newData.child('title').isString() && newData.child('content').isString()"
+      }
+    }
+  }
+}
