@@ -26,7 +26,7 @@
           id="modalContent"
           v-model="mutableNote.content"
           name="content"
-          placeholder="Take a note..."
+          placeholder="Write an IT lab journal note..."
           rows="8"
         />
 

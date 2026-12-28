@@ -23,7 +23,15 @@ export default {
   },
   mounted() {
     db.getNotes(snapshot => {
+      if (!snapshot) {
+        this.notes = [];
+        return;
+      }
       const notes = snapshot.val();
+      if (!notes) {
+        this.notes = [];
+        return;
+      }
       // Make sure the notes show up in reverse chronological order
       this.notes = Object.keys(notes)
         .map(i => notes[i])

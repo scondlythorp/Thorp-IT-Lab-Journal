@@ -17,7 +17,7 @@
         v-model="content"
         @focus="showTitleField"
         name="content"
-        placeholder="Take a note..."
+        placeholder="Write an IT lab journal note..."
       />
       <button type="submit">
         <span>&#43;</span>

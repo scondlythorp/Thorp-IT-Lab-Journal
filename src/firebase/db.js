@@ -1,7 +1,15 @@
-import { db } from './firebase';
+import { db, isFirebaseConfigured } from './firebase';
+
+const notConfiguredError = () =>
+  Promise.reject(
+    new Error('Firebase is not configured. Copy .env.example to .env and add your Firebase settings.'),
+  );
 
 // Create
 export const createNote = (title, content) => {
+  if (!db) {
+    return notConfiguredError();
+  }
   const id = db
     .ref()
     .child('notes')
@@ -11,11 +19,20 @@ export const createNote = (title, content) => {
 };
 
 // Read
-export const getNotes = cb => db.ref('notes').on('value', cb);
+export const getNotes = cb => {
+  if (!db) {
+    cb(null);
+    return;
+  }
+  db.ref('notes').on('value', cb);
+};
 
 // Update
-export const updateNote = (id, title = '', content = '', cb) =>
-  db
+export const updateNote = (id, title = '', content = '', cb) => {
+  if (!db) {
+    return notConfiguredError();
+  }
+  return db
     .ref('notes')
     .orderByChild('id')
     .equalTo(id)
@@ -27,12 +44,18 @@ export const updateNote = (id, title = '', content = '', cb) =>
           .update({ title, content });
       });
 
-      cb();
+      if (cb) {
+        cb();
+      }
     });
+};
 
 // Delete
-export const deleteNote = id =>
-  db
+export const deleteNote = id => {
+  if (!db) {
+    return notConfiguredError();
+  }
+  return db
     .ref('notes')
     .orderByChild('id')
     .equalTo(id)
@@ -44,3 +67,6 @@ export const deleteNote = id =>
           .remove();
       });
     });
+};
+
+export { isFirebaseConfigured };

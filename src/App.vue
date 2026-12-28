@@ -1,22 +1,13 @@
 <template>
   <div id="app">
-    <div class="logos">
-      <span class="logo keep">
-        <img src="./assets/images/keep-logo.png" alt="Google Keep">
-      </span>
-      <span class="plus">
-        +
-      </span>
-      <span class="logo vue">
-        <img src="./assets/images/vue-logo.png" alt="Vue">
-      </span>
-      <span class="plus">
-        +
-      </span>
-      <span class="logo firebase">
-        <img src="./assets/images/firebase-logo.png" alt="Firebase">
-      </span>
-    </div>
+    <header class="lab-header">
+      <h1>Thorp IT Lab Journal</h1>
+      <p>Quick lab notes, troubleshooting logs, and technical references</p>
+      <div v-if="!firebaseReady" class="setup-notice">
+        Firebase credentials are not configured yet. Copy <code>.env.example</code> to
+        <code>.env</code> and add your Firebase Realtime Database settings to save and sync notes.
+      </div>
+    </header>
 
     <CreateNoteForm />
 
@@ -34,6 +25,7 @@ import CreateNoteForm from '@/components/Create';
 import UpdateModal from '@/components/UpdateModal';
 import { EventBus } from '@/EventBus.js';
 import { autoExpand } from '@/utils';
+import { firebase as fb } from '@/firebase';
 
 export default {
   name: 'App',
@@ -46,6 +38,7 @@ export default {
     return {
       selectedNote: null,
       showModal: false,
+      firebaseReady: fb.isFirebaseConfigured,
     };
   },
   created() {
@@ -62,12 +55,16 @@ export default {
     });
   },
   mounted() {
-    document.addEventListener('input', event => {
-      if (event.target.tagName.toLowerCase() !== 'textarea') {
-        return;
-      }
-      autoExpand(event.target);
-    }, false);
+    document.addEventListener(
+      'input',
+      event => {
+        if (event.target.tagName.toLowerCase() !== 'textarea') {
+          return;
+        }
+        autoExpand(event.target);
+      },
+      false,
+    );
   },
 };
 </script>
@@ -75,36 +72,39 @@ export default {
 <style lang="scss">
 @import './styles/main.scss';
 
-.logos {
-  @include flex-center;
+.lab-header {
+  text-align: center;
   margin: 0 auto 30px;
+  max-width: 640px;
 
-  & > * {
-    vertical-align: middle;
-  }
-
-  span {
+  h1 {
     color: $vue-navy;
     font-family: $ff-product;
+    font-size: 28px;
     font-weight: 700;
-    font-size: $fz-lg;
+    margin-bottom: 6px;
   }
 
-  .logo {
-    width: 50px;
-
-    &.vue {
-      width: 40px;
-    }
-    &.firebase {
-      width: 30px;
-      margin: 0 8px;
-    }
+  p {
+    color: $grey;
+    font-size: $fz-sm;
   }
 
-  .plus {
-    margin: 0 10px;
-    font-weight: 400;
+  .setup-notice {
+    margin-top: 14px;
+    padding: 10px 14px;
+    border: 1px solid $light-grey;
+    border-radius: $radius;
+    background-color: #fff8e1;
+    color: #5d4037;
+    font-size: $fz-xs;
+    line-height: 1.5;
+
+    code {
+      background: rgba(0, 0, 0, 0.06);
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
   }
 }
 </style>
